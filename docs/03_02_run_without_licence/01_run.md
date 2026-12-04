@@ -61,7 +61,8 @@ Gurobi Optimizerの有償版ライセンスを保有していない場合、制�
 
   - poetryの仮想環境をアクティベート（有効化）し、main.pyがある場所にcdコマンドで移動し、`python main.py`を実行する。PowerShellでは以下の入力で実行することができる。
     ```cmd
-    $envPath = poetry env info --path | & "$envPath\Scripts\Activate.ps1"
+    $envPath = poetry env info --path
+    & "$envPath\Scripts\Activate.ps1"
     cd ../
     python main.py
     ```

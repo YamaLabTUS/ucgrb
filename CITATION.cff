@@ -23,8 +23,8 @@ keywords:
   - "energy storage systems"
   - "tie lines"
 license: MIT
-version: "7.0.0"
-date-released: 2026-09-02
+version: "7.0.1"
+date-released: 2026-12-04
 references:
   - type: conference
     title: "Evaluation of PV Output Prediction Errors Due to Snow Coverage on Unit Commitment Using a Time-Varying Mean Reversion Model"
