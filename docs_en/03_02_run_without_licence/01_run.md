@@ -62,7 +62,8 @@ The procedure is as follows:
   - Activate the poetry virtual environment, change the working directory to the location where main.py is located using cd command, and run `python main.py`. In PowerShell, you can execute it with the following input:
 
     ```cmd
-    $envPath = poetry env info --path | & "$envPath\Scripts\Activate.ps1"
+    $envPath = poetry env info --path
+    & "$envPath\Scripts\Activate.ps1"
     cd ../
     python main.py
     ```
