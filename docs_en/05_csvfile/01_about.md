@@ -14,6 +14,7 @@
 - If a CSV file name begins with an underscore "_", the file is not eligible for import.
 - If there are two consecutive underscores "__" in the middle of a CSV file name, the entry characters after the two consecutive underscores are ignored, and the entry characters before the two consecutive underscores become the attribute name.
 - If there are multiple CSV files with the same attribute name because they are located in different directories or use double underscores, the DataFrames generated from each CSV table will be combined and recorded as a single attribute.
+  - **Note**: Put time series data (CSV files with a "time" or "start_day" column) in a single file. If it is split into multiple files, part of the data is not used.
 
 
 ## Regarding data validation

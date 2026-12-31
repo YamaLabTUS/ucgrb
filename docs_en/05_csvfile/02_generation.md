@@ -83,7 +83,7 @@
 
 | Index                    | Value                   | Summary                                                                     |
 | :----------------------- | ----------------------- | --------------------------------------------------------------------------- |
-| g_type                   | character string        | Power source type (no duplicates allowed)                                   |
+| name                     | character string        | Power source type (no duplicates allowed)                                   |
 | EF                       | numeral                 | Emission factor [tCO2/kl or t]<br />OIL is kl, GAS and COAL are t           |
 | fuel_cnsmp_per_unit_Mcal | numeral                 | Fuel consumption per unit calorific value [kl or t/Mcal]<br />OIL is kl, GAS and COAL are t |
 | EF_startup               | numeral                 | Startup emission factor [tCO2/kl]                                           |
@@ -127,8 +127,8 @@
 | eta             | numeral          | Overall efficiency during power generation operation [%]                                                                        |
 | gamma           | numeral          | Overall efficiency during energy storage operation [%]                                                                         |
 | M               | numeral          | Per-unit inertia constant [MW·s/MVA]                                                                                              |
-| C_ess_short     | numeral          | Penalty factor for storage capacity shortage [Thousands of yen/KWh]                                                             |
-| C_ess_surplus   | numeral          | Penalty factor for storage capacity surplus [Thousands of yen/KWh]                                                             |
+| C_ess_short     | numeral          | Penalty factor for storage capacity shortage [Thousands of yen/MWh]                                                             |
+| C_ess_surplus   | numeral          | Penalty factor for storage capacity surplus [Thousands of yen/MWh]                                                             |
 | C_Delta_kW_UP   | numeral          | Up-direction reserve capacity (ΔkW) unit price [Thousands of yen/MWh/h] <br />If the column does not exist, 0 is entered as the initial value   |
 | C_Delta_kW_DOWN | numeral          | Down-direction reserve capacity (ΔkW) unit price [Thousands of yen/MWh/h] <br />If the column does not exist, 0 is entered as the initial value |
 | C_kWh_UP        | numeral          | Up-direction reserve energy (kWh) unit price [Thousands of yen/MWh] <br />If the column does not exist, 0 is entered as the initial value        |

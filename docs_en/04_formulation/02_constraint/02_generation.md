@@ -344,7 +344,7 @@ $$
 
 | Feature name                                                       | Default | Setting name on configuration file | Change from the above equations when `False` |
 | :----------------------------------------------------------------- | :------ | :--------------------------------- | :------------------------------------------- |
-| Consideration of ramp rate constraints for nuclear and thermal generation | True    | set_ramp_constr                    | The above equations are not considered       |
+| Consideration of ramp rate constraints for nuclear and thermal generation | True    | set_ramp_constrs                   | The above equations are not considered       |
 
 ## 9. Planned outage duration constraints for nuclear and thermal generation
 

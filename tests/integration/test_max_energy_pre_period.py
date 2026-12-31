@@ -37,7 +37,7 @@ rolling_opt_list:
   - name: "2016-04-01_day-ahead_scheduling"
     start_time: "2016-04-01 13:00:00"
     end_time: "2016-04-01 21:00:00"
-    pre_period_hours: {pre_period_hours}
+    pre_period_hours: {pre_period_hours}{extra}
     pv_value:
       "2016-04-01 13:00:00": "ACT"
     wf_value:
@@ -51,7 +51,7 @@ export_xlsx_file: False
 """
 
 
-def _max_energy_constrs(tmp_path, pre_period_hours):
+def _max_energy_constrs(tmp_path, pre_period_hours, extra=""):
     """COAL_A に日毎の発電量上限を与え、{窓の開始時刻: 和の項数} を返す."""
     data_dir = tmp_path / "data"
     shutil.copytree(_DATA_MINI, data_dir)
@@ -60,7 +60,9 @@ def _max_energy_constrs(tmp_path, pre_period_hours):
     )
     cfg = tmp_path / "config.yml"
     cfg.write_text(
-        _CONFIG.format(data_dir=data_dir.as_posix(), pre_period_hours=pre_period_hours),
+        _CONFIG.format(
+            data_dir=data_dir.as_posix(), pre_period_hours=pre_period_hours, extra=extra
+        ),
         encoding="utf-8",
     )
     _cwd = os.getcwd()
@@ -89,4 +91,14 @@ def test_window_spanning_pre_period_sums_pre_period_generation(tmp_path):
 def test_window_entirely_in_pre_period_is_skipped(tmp_path):
     """引き継ぎ 36 時間: 3/31 の窓はすべて引き継ぎ期間なので制約を作らない."""
     terms = _max_energy_constrs(tmp_path, pre_period_hours=36)
+    assert terms == {"2016-04-01T01-00-00": 21}
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("value", ['"2016-04-01 01:00:00"', "2016-04-01 01:00:00"])
+def test_e_max_start_time_accepts_string_and_datetime(tmp_path, value):
+    """E_MAX_start_time は引用符あり（文字列）・なし（時刻）のどちらでも指定できる."""
+    terms = _max_energy_constrs(
+        tmp_path, pre_period_hours=24, extra=f"\n    E_MAX_start_time: {value}"
+    )
     assert terms == {"2016-04-01T01-00-00": 21}

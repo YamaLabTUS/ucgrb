@@ -49,6 +49,7 @@ Because of bug fixes, the calculation results may differ from those of v7.0.1 or
 - An N-day energy upper limit (E_MAX) is set (the generation in the inheritance period is now included in the total)
 - A planned outage or output reduction is set for an ESS (an ESS no longer provides reserve during a planned outage, and the output reduction is now subtracted from the upper limit of the reserve)
 - planned_outage.csv contains a time exactly halfway through a time slot (e.g., 0:30 for a time granularity of 60 minutes) (such times are now always rounded up)
+- `set_dchg_and_chg_ess_constrs`, `set_e_ess`, `set_e_ess_short` or `set_e_ess_surplus` is set to `False` in the configuration file (fixed a bug where the value was reset to `True`)
 
 ### Cases where the run stops with an error
 
