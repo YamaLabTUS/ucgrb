@@ -27,10 +27,10 @@
 | R_GF_LFC_MAX                                                                                             | numeral                                                             | Maximum reserve capacity [%MW]                                                                                                                                            | ✓                  | ✓     | Common               |
 | R_RAMP_MAX                                                                                               | numeral                                                             | Output change rate constraint [%MW/min]                                                                                                                                            | ✓                  | ✓     | Common               |
 | area                                                                                                     | character string                                                    | Name of the area where installed                                                                                                                                                  | ✓                  | ✓     | Common               |
-| maintenance\_**_N_** <br />(**_N_** is an integer of one or more digits: maintenance_1, maintenance_2,...) | Start month and date 4 digits(MMDD)-End month and date 4 digits（MMDD）<br />（notation example: 0401-0525） | Maintenance period<br />（If blank or not in accordance with the left cell notation, maintenance will not be performed）<br />Identical to the all-day outage designation in planned outage described below | ✓                  | N.A.  | Common               |
+| maintenance\_**_N_** <br />(**_N_** is an integer of one or more digits: maintenance_1, maintenance_2,...) | Start month and date 4 digits(MMDD)-End month and date 4 digits（MMDD）<br />（notation example: 0401-0525） | Maintenance period<br />（If blank or not in accordance with the left cell notation, maintenance will not be performed）<br />Identical to the all-day outage designation in planned outage described below<br />**Note**: If the planned outage file planned_outage.csv is loaded, this column is not reflected for any generator (see "Planned Outage" below)<br />Maintenance periods of nuclear units must satisfy the [Conditions for planned outages of nuclear units](#conditions-for-planned-outages-of-nuclear-units)<br />In a non-leap year, February 29 is treated as March 1 for a start date and as February 28 for an end date (e.g., 0229-0310 becomes 0301-0310 and 1201-0229 becomes 1201-0228 in a non-leap year; 0229-0229 means no maintenance in a non-leap year) | ✓                  | N.A.  | Common               |
 | HR_MIN                                                                                                   | numeral                                                             | Heat rate (at minimum output) [Mcal/MWh]                                                                                                                                           | ✓                  | N.A.  | Common               |
 | HR_MAX                                                                                                   | numeral                                                             | Heat rate (at maximum output)[Mcal/MWh]                                                                                                                                            | ✓                  | N.A.  | Common               |
-| M                                                                                                        | numeral                                                             | Per-unit inertia constant [MW$\cdot$s/MVA]                                                                                                                                                  | ✓                  | N.A.  | Common               |
+| M                                                                                                        | numeral                                                             | Per-unit inertia constant [MW·s/MVA]                                                                                                                                                  | ✓                  | N.A.  | Common               |
 | C_Delta_kW_UP                                                                                            | numeral                                                             | Up-direction reserve capacity (ΔkW) unit price [Thousands of yen/MWh/h] <br />If the column does not exist, 0 is entered as the initial value                                       | ✓                  | ✓     | ✓ (only)             |
 | C_Delta_kW_DOWN                                                                                          | numeral                                                             | Down-direction reserve capacity (ΔkW) unit price [Thousands of yen/MWh/h] <br />If the column does not exist, 0 is entered as the initial value                                     | ✓                  | ✓     | ✓ (only)             |
 | C_fuel_kWh_UP                                                                                            | numeral                                                             | Up-direction reserve energy (kWh) unit price for thermal and nuclear [Thousands of yen/MWh] <br />For thermal and nuclear, the value before considering the internal consumption rate is entered<br />If the column does not exist, C_fuel is entered   | ✓                  | N.A.  | ✓ (only)             |
@@ -126,7 +126,7 @@
 | E_R_base        | numeral          | Time boundary condition value for energy storage [%]                                                                           |
 | eta             | numeral          | Overall efficiency during power generation operation [%]                                                                        |
 | gamma           | numeral          | Overall efficiency during energy storage operation [%]                                                                         |
-| M               | numeral          | Per-unit inertia constant [MW$\cdot$s/MVA]                                                                                              |
+| M               | numeral          | Per-unit inertia constant [MW·s/MVA]                                                                                              |
 | C_ess_short     | numeral          | Penalty factor for storage capacity shortage [Thousands of yen/KWh]                                                             |
 | C_ess_surplus   | numeral          | Penalty factor for storage capacity surplus [Thousands of yen/KWh]                                                             |
 | C_Delta_kW_UP   | numeral          | Up-direction reserve capacity (ΔkW) unit price [Thousands of yen/MWh/h] <br />If the column does not exist, 0 is entered as the initial value   |
@@ -165,6 +165,8 @@ The ESS reserve energy (`C_kWh_UP`, `C_kWh_DOWN`) is calculated as the differenc
 **File name: planned_outage.csv**
 
 - planned_outage.csv represents planned shutdowns of large generators or ESS.
+- Planned outages of nuclear units must satisfy certain conditions. Otherwise, "ucgrb" stops with an error before starting the optimization (see [Conditions for planned outages of nuclear units](#conditions-for-planned-outages-of-nuclear-units) below).
+- **Precedence between planned_outage.csv and the maintenance_N columns**: If planned_outage.csv is loaded, planned_outage.csv takes precedence, and the maintenance_1, maintenance_2, ... columns of the generator CSV file generation.csv are not reflected for any generator (a Warning is printed at run time). To use both, rewrite the maintenance periods of the maintenance_N columns in planned_outage.csv as well. An all-day outage equivalent to the maintenance_N columns is specified with start_time at 0:00 of the start date and end_time at 0:00 of the day after the end date.
 - start_time and end_time are expressed in minutes. Note that this differs from the Hour end notation of the optimization time series. Conversion is performed within "ucgrb".
 
   - Example: If you want to stop between 2:00~4:00 in Hour end notation
@@ -173,11 +175,41 @@ The ESS reserve energy (`C_kWh_UP`, `C_kWh_DOWN`) is calculated as the differenc
 
    <img src="../img/05/just_time_hour_end.png" width="700" alt="Just time and hour end">
 
+- Rounding rule: start_time and end_time are rounded to the nearest slot boundary (a time of the optimization time series). Times within Δ/2 before and after each boundary (Δ is the time granularity `time_series_granularity`) are rounded to that boundary, and a time exactly Δ/2 from a boundary is rounded up to the later boundary.
+
+  | Time granularity | Range rounded to the same boundary | Example |
+  | ---------------- | ---------------------------------- | ------- |
+  | 60 min           | 30 minutes before and after        | 0:30–1:29 → 1:00, 1:30–2:29 → 2:00 |
+  | 30 min           | 15 minutes before and after        | 0:45–1:14 → 1:00, 1:15–1:44 → 1:30 |
+
+  - The outage covers the slots from the one after the rounded start_time to the one at the rounded end_time (Hour end notation).
+  - When an outage starts or ends in the middle of a slot, whether that slot is treated as stopped is also determined by the rounding above (no time-weighted averaging is applied, unlike the output reduction described below).
+  - Example: With start_time 12:30 and end_time 21:30 (time granularity 60 min), the times are rounded to 13:00 and 22:00, and the 9 slots from 14:00 to 22:00 in Hour end notation (13:00–22:00 in actual time) are stopped.
+
 | Index      | Value            | Summary                          |
 | ---------- | ---------------- | -------------------------------- |
 | name       | character string | Name of target generator or ESS<br />**Note**: Only ASCII characters (alphanumeric characters and symbols) are allowed. Non-ASCII characters such as Japanese are not allowed.  |
 | start_time | YYYY/MM/DD HH:MM | Planned outage start time        |
 | end_time   | YYYY/MM/DD HH:MM | Planned outage end time          |
+
+### Conditions for planned outages of nuclear units
+
+Planned outages of nuclear units (specified in planned_outage.csv or in the maintenance_N columns of generation.csv) must satisfy the following conditions.
+
+- Each planned outage between operating periods is at least as long as the minimum down time (Min_Down_Time in generation.csv).
+- Each operating period between planned outages is at least as long as the minimum up time (Min_Up_Time in generation.csv).
+
+The [must-run operational constraint](../04_formulation/02_constraint/02_generation.md#10-nuclear-must-run-operational-constraints) fixes nuclear units to be operating at all times other than planned outages. If the conditions are not satisfied, this conflicts with the minimum up time and minimum down time constraints, and the optimization becomes infeasible.
+
+Before starting the optimization, "ucgrb" checks these conditions over the whole period of the rolling optimization. If any period does not satisfy them, "ucgrb" stops with an error (ValueError) showing the unit name, times and length.
+
+The conditions are not checked in the following cases.
+
+- The must-run operational constraint is disabled ([set_must_run_operation_of_nucl_constrs](../06_config/03_unit_commitment.md#set_must_run_operation_of_nucl_constrs) is `False`). The unit can stay stopped before and after a planned outage, so the problem can be solved even if the conditions are not satisfied. Likewise, if the planned outage, minimum up time or minimum down time constraint is disabled, the checks involving it are not performed.
+- Periods starting in the inheritance period of the first optimization. Start-ups and shutdowns in that period are not constrained, so the optimization does not become infeasible.
+- Periods touching the end of the optimization period. The state outside the period is unknown.
+
+Thermal units have no must-run operational constraint, so these conditions do not apply to them.
 
 ### Example
 
@@ -195,7 +227,7 @@ The ESS reserve energy (`C_kWh_UP`, `C_kWh_DOWN`) is calculated as the differenc
 **CSV file name: descent.csv**
 
 - Represents output reduction of large generators or ESS.
-- For ESS, the maximum value is reduced for both generation and charging capacity.
+- For ESS, output reduction is specified without distinguishing discharging and charging. The maximum output of both is reduced by the same P_des (the reduction is capped at the maximum output minus the minimum output of each).
 - If output reduction is specified for the same generator (or ESS) during the same time period, the setting with the larger reduction takes priority.
 - start_time and end_time are expressed in minutes. Note that this differs from the Hour end notation of the optimization time series. On "ucgrb", it is calculated as the average value within a unit time.
   - Example: If output is reduced by 100 MW between 2:30~4:15

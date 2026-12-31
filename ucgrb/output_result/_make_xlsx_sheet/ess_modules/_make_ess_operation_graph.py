@@ -5,7 +5,7 @@ ESS運用グラフ生成モジュール.
 
 各ESSの運用状態を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -37,8 +37,9 @@ def make_ess_operation_graph(
     """
     # 運用時系列
     _header_col = [name + "_ope"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app = _ColumnAppender(ws)
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     _value_col = ["Planned Outage (Discharge)"]
     for time in timeline:
@@ -47,7 +48,7 @@ def make_ess_operation_graph(
         else:
             _value = 0
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Planned Outage (Charge)"]
     for time in timeline:
@@ -56,7 +57,7 @@ def make_ess_operation_graph(
         else:
             _value = 0
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["_TRANSPARENT"]
     for time in timeline:
@@ -64,7 +65,7 @@ def make_ess_operation_graph(
             uc_dicts.ess_para["P_d_MAX"][name, area] - uc_dicts.P_d_des[time, name]
         ) * uc_dicts.dchg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["_TRANSPARENT"]
     for time in timeline:
@@ -73,63 +74,63 @@ def make_ess_operation_graph(
             * uc_dicts.chg_ess[time, name, area].X
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Descent (Discharge)"]
     for time in timeline:
         _value = uc_dicts.P_d_des[time, name] * uc_dicts.dchg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Descent (Charge)"]
     for time in timeline:
-        _value = -uc_dicts.P_c_des[time, name] * uc_dicts.dchg_ess[time, name, area].X
+        _value = -uc_dicts.P_c_des[time, name] * uc_dicts.chg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Max Output (Discharge)"]
     for time in timeline:
         _value = uc_dicts.ess_para["P_d_MAX"][name, area] * uc_dicts.dchg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Min Output (Discharge)"]
     for time in timeline:
         _value = uc_dicts.ess_para["P_d_MIN"][name, area] * uc_dicts.dchg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Max Output (Charge)"]
     for time in timeline:
         _value = -uc_dicts.ess_para["P_c_MAX"][name, area] * uc_dicts.chg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Min Output (Charge)"]
     for time in timeline:
         _value = -uc_dicts.ess_para["P_c_MIN"][name, area] * uc_dicts.chg_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Output"]
     for time in timeline:
         _value = uc_dicts.p_ess_d[time, name, area].X - uc_dicts.p_ess_c[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Output (Discharge)"]
     for time in timeline:
         _value = uc_dicts.p_ess_d[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Output (Charge)"]
     for time in timeline:
         _value = -uc_dicts.p_ess_c[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
-    _graph_end_col = ws.max_column
+    _graph_end_col = _app.max_col
     # グラフを作成
     _make_constraint_chart(
         ws,
@@ -145,11 +146,12 @@ def make_ess_operation_graph(
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    # グラフの配置（_make_constraint_chart）で place_col 列にセルが作られるため、反映する
+    _app.note_cell(_graph_end_col + 2)
+    _app.pad(" ", 12)
 
     # 当日計画で列を追記したかの判定基準（区切り空列の要否に使う）
-    _col_before_intra_day = ws.max_column
+    _col_before_intra_day = _app.max_col
 
     # 当日計画の場合のみ、追加の列を表に追記（グラフには反映しない）
     if (
@@ -174,7 +176,7 @@ def make_ess_operation_graph(
                 else:
                     _value = 0
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
             # 前日計画の充電量（P_{t,ess}^{da,charge}）
             _value_col = ["P_{t,ess}^{da,charge}"]
             for time in timeline:
@@ -184,7 +186,7 @@ def make_ess_operation_graph(
                 else:
                     _value = 0
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
 
             # 当日計画の差分(上げ)（p_{t,ess}^{id,UP}）
             if hasattr(uc_dicts, "p_ess_id_up"):
@@ -192,7 +194,7 @@ def make_ess_operation_graph(
                 for time in timeline:
                     _value = uc_dicts.p_ess_id_up[time, name, area].X
                     _value_col.append(_value)
-                _append_col(ws, _value_col)
+                _app.append(_value_col)
 
             # 当日計画の差分(下げ)（p_{t,ess}^{id,DOWN}）
             if hasattr(uc_dicts, "p_ess_id_down"):
@@ -200,10 +202,9 @@ def make_ess_operation_graph(
                 for time in timeline:
                     _value = uc_dicts.p_ess_id_down[time, name, area].X
                     _value_col.append(_value)
-                _append_col(ws, _value_col)
+                _app.append(_value_col)
 
     # 当日計画で追記した列と後続ブロックを区切る空列。前日計画、および
     # delta-kW-no-market の当日計画（P_da 等が無く追記列が生じない）では追加しない。
-    if ws.max_column > _col_before_intra_day:
-        ws.cell(column=ws.max_column + 1, row=1, value="")
-        ws.insert_cols(ws.max_column, 1)
+    if _app.max_col > _col_before_intra_day:
+        _app.pad("", 1)

@@ -5,7 +5,7 @@ Reserve Up グラフ生成モジュール.
 
 連系線の調整力（上げ）を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -39,33 +39,35 @@ def make_reserve_up_graph(
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     _header_col = ["Up"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     _value_col = ["GF&LFC Forward"]
     for time in timeline:
         _value = uc_dicts.p_tie_gf_lfc_up_f[time, tie, f, t].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["GF&LFC Counter"]
     for time in timeline:
         _value = -uc_dicts.p_tie_gf_lfc_up_c[time, tie, f, t].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Tertiary Forward"]
     for time in timeline:
         _value = uc_dicts.p_tie_tert_up_f[time, tie, f, t].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Tertiary Counter"]
     for time in timeline:
         _value = -uc_dicts.p_tie_tert_up_c[time, tie, f, t].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["MAX (Forward)"]
     for time in timeline:
@@ -75,7 +77,7 @@ def make_reserve_up_graph(
             + uc_dicts.p_tie_c[time, tie, f, t].X
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["MAX (Counter)"]
     for time in timeline:
@@ -85,11 +87,11 @@ def make_reserve_up_graph(
             - uc_dicts.p_tie_f[time, tie, f, t].X
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    _append_col(
-        ws,
+    # 区切りの列（1行目に空白を1セルだけ書く）
+    _app.append([" "])
+    _app.append(
         [
             "",
             "",
@@ -120,7 +122,7 @@ def make_reserve_up_graph(
         ws,
         "Reserve (Up) in " + tie + " on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 1,
+        place_col=_app.max_col + 1,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -129,6 +131,7 @@ def make_reserve_up_graph(
         y_axis_title="[MW]",
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad(" ", 12)

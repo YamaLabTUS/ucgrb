@@ -226,10 +226,12 @@ $$
 \begin{aligned}
    \sum_{i = t}^{t + 24N - 1 } p_{i,g}
     & \leq E_{g}^{N\text{day}\text{MAX}}
-    & \forall t \in t^{EN\text{day}\text{MAX}} + 24N \times m \; (m = 0,1,2\dots), \forall g \in G
+    & \forall t \in t^{EN\text{day}\text{MAX}} + 24N \times m \ (m = 0,1,2\dots), \forall g \in G
     & \qquad (2\text{-}2\text{-}4\text{-}1)
 \end{aligned}
 $$
+
+The sum is taken over the optimization period $T$ together with the inheritance period from the previous optimization $T^{\text{INHE,A}}$, because the start time $t^{EN\text{day}\text{MAX}}$ is determined including the inheritance period (see the setting [E_MAX_start_time](../../06_config/04_rolling_optimization_list.md#e_max_start_time)). The generation in the inheritance period is fixed to the previous optimization result and enters the sum as a constant. For $t$ whose window (from $t$ to $t + 24N - 1$) lies entirely in the inheritance period, this constraint is not considered, because it has already been considered in the previous optimizations.
 
 ## 5. Start-up and shutdown decisions for nuclear and thermal power generation
 
@@ -369,3 +371,5 @@ $$
 | Feature name                                            | Default | Setting name on configuration file     | Change from the above equations when `False` |
 | :------------------------------------------------------ | :------ | :------------------------------------- | :------------------------------------------- |
 | Consideration of nuclear must-run operation constraints | True    | set_must_run_operation_of_nucl_constrs | The above equations are not considered       |
+
+Planned outage data of nuclear units must satisfy a precondition so that this constraint does not conflict with the minimum up time and minimum down time constraints (Sections 6 and 7) (see [Conditions for planned outages of nuclear units](../../05_csvfile/02_generation.md#conditions-for-planned-outages-of-nuclear-units)).

@@ -56,6 +56,6 @@ $$
        & : \text{Unit price of downward reserve energy (kWh) for nuclear and thermal generation $g$ (before accounting for the internal consumption rate) [kYen/MWh]}
       \\
       ICR_{g}
-       & : \text{Internal consumption rate of nuclear and thermal generation $g$ [\%]}
+       & : \text{Internal consumption rate of nuclear and thermal generation $g$ [\\%]}
 \end{array}
 $$

@@ -1,0 +1,84 @@
+# CI: コード書式（black / isort）の確認（lint ジョブ）と, 単体テスト・統合テスト（test ジョブ）
+#
+# 方針
+#   - 実行するのは「develop / main への PR」と「手動実行（Actions タブの Run workflow）」のみ.
+#     push では実行しない.
+#   - ランナーは Linux のみ.
+#   - テストは Python 3.12 と 3.13 の 2 通り. 書式の確認は別ジョブ lint（3.13 のみ）で 1 回だけ行う.
+#   - ドキュメントのみの変更では実行しない.
+#   - 同じ PR に新しいコミットが push されたら, 実行中の古いジョブは取り消す.
+#
+# Gurobi は pip 版に同梱の制限付きライセンスで実行する（有償版ライセンスは用いない）.
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "docs_en/**"
+      - "**.md"
+      - "CITATION.cff"
+      - "LICENSE"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint (black / isort)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv and Python 3.13
+        # setup-uv は v8 以降, 移動するメジャータグ（@v10 等）を提供していないため, 版を固定する.
+        uses: astral-sh/setup-uv@v10.3.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install dependencies (uv.lock どおり)
+        run: uv sync --locked
+
+      - name: Check format (black)
+        run: uv run --locked black --check --diff ./ucgrb
+
+      - name: Check import order (isort)
+        run: uv run --locked isort --check-only --diff ./ucgrb
+
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        # setup-uv は v8 以降, 移動するメジャータグ（@v10 等）を提供していないため, 版を固定する.
+        uses: astral-sh/setup-uv@v10.3.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - name: Install dependencies (uv.lock どおり)
+        run: uv sync --locked
+
+      - name: Run tests (pytest)
+        run: uv run --locked pytest tests/ -v

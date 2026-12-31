@@ -9,6 +9,13 @@
 
 Directory path to save optimization results
 
+### export_console_log
+
+- **Type: Boolean**
+- **default value: `True`**
+
+A variable that determines whether or not to also save what is printed to the screen (console) during execution to "console.log" in the result directory (the same location as the execution information file "info.txt"). The processing time of each step, the Gurobi log, and the traceback when an error occurs are saved in UTF-8. Output to the screen is unchanged.
+
 ### export_mps_file
 
 - **Type: Boolean**

@@ -5,7 +5,7 @@ GF & LFC (Down) Shadow Price グラフ生成モジュール.
 
 GF&LFC調整力制約（下げ）のシャドウプライスを示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_shadow_price_chart import _make_shadow_price_chart
 
 
@@ -31,9 +31,11 @@ def make_gf_lfc_down_sp_graph(ws, period_name, timeline, time_format, m_Pi, uc_d
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     _header_col = ["GF & LFC (Down)"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     for area in uc_dicts.area:
         _value_col = [area]
@@ -49,13 +51,13 @@ def make_gf_lfc_down_sp_graph(ws, period_name, timeline, time_format, m_Pi, uc_d
             ).Pi
             _value = max([_value_d, _value_p, _value_w])
             _value_col.append(_value)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
 
     _make_shadow_price_chart(
         ws,
         "Shadow Price of GF & LFC (Down) on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -63,6 +65,7 @@ def make_gf_lfc_down_sp_graph(ws, period_name, timeline, time_format, m_Pi, uc_d
         y_axis_title="[kJPY/MW]",
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad(" ", 12)

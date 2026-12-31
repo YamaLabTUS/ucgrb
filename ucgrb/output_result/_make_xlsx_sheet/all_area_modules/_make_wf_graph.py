@@ -5,7 +5,7 @@ WF グラフ生成モジュール.
 
 全地域のWF（風力発電）出力を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -31,10 +31,12 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     # WF出力時系列
     _header_col = ["WF"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     # 高速化のため、地域リストを事前に取得（一度だけ生成）
     area_list = list(uc_dicts.area)
@@ -50,35 +52,35 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
             for area in area_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Tertiary (Down)"]
     for time in timeline:
         # 直接アクセス + Pythonのsum()を使用（高速化）
         _value = sum(uc_dicts.p_wf_tert_down[time, area].X for area in area_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["GF&LFC (Down)"]
     for time in timeline:
         # 直接アクセス + Pythonのsum()を使用（高速化）
         _value = sum(uc_dicts.p_wf_gf_lfc_down[time, area].X for area in area_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["GF&LFC (Up)"]
     for time in timeline:
         # 直接アクセス + Pythonのsum()を使用（高速化）
         _value = sum(uc_dicts.p_wf_gf_lfc_up[time, area].X for area in area_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Tertiary (Up)"]
     for time in timeline:
         # 直接アクセス + Pythonのsum()を使用（高速化）
         _value = sum(uc_dicts.p_wf_tert_up[time, area].X for area in area_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["WF Net"]
     for time in timeline:
@@ -89,7 +91,7 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
             for area in area_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["WF Output"]
     for time in timeline:
@@ -99,7 +101,7 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
             for area in area_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Reserve limit (Up)"]
     for time in timeline:
@@ -111,7 +113,7 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
             for area in area_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Reserve limit (Down)"]
     for time in timeline:
@@ -125,13 +127,13 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
             for area in area_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _make_constraint_chart(
         ws,
         "WF in All Area on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -139,6 +141,7 @@ def make_wf_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts):
         len_linegraph=4,
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad(" ", 12)

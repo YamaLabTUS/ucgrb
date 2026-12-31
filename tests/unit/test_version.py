@@ -20,7 +20,7 @@ PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 def _pyproject_version() -> str:
     with PYPROJECT.open("rb") as f:
-        return tomllib.load(f)["tool"]["poetry"]["version"]
+        return tomllib.load(f)["project"]["version"]
 
 
 @pytest.mark.unit
@@ -55,3 +55,19 @@ class TestVersion:
         )
         monkeypatch.setattr(_version, "__file__", str(tmp_path / "pkg" / "_version.py"))
         assert _version._read_version_from_pyproject() is None
+
+    def test_pep621_pyproject_of_other_package_is_ignored(self, monkeypatch, tmp_path):
+        """[project]形式でも別パッケージのpyproject.tomlは採用しない."""
+        (tmp_path / "pyproject.toml").write_text(
+            '[project]\nname = "other"\nversion = "1.2.3"\n', encoding="utf-8"
+        )
+        monkeypatch.setattr(_version, "__file__", str(tmp_path / "pkg" / "_version.py"))
+        assert _version._read_version_from_pyproject() is None
+
+    def test_legacy_tool_poetry_version_is_still_read(self, monkeypatch, tmp_path):
+        """旧形式([tool.poetry])のpyproject.tomlからもバージョンを読める（後方互換）."""
+        (tmp_path / "pyproject.toml").write_text(
+            '[tool.poetry]\nname = "ucgrb"\nversion = "1.2.3"\n', encoding="utf-8"
+        )
+        monkeypatch.setattr(_version, "__file__", str(tmp_path / "pkg" / "_version.py"))
+        assert _version._read_version_from_pyproject() == "1.2.3"
