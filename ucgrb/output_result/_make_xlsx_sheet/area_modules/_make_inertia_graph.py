@@ -5,7 +5,7 @@ Inertia グラフ生成モジュール.
 
 各地域の慣性定数を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -33,10 +33,12 @@ def make_inertia_graph(ws, period_name, timeline, time_format, area, m, uc_data,
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     # 慣性定数
     _header_col = ["Inertia"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     # 高速化のため、ESSのリストを事前に取得
     ess_list = list(uc_dicts.ess.select("*", area))
@@ -65,7 +67,7 @@ def make_inertia_graph(ws, period_name, timeline, time_format, area, m, uc_data,
                     for name, g_type, area in generation_list
                 )
                 _value_col.append(_value)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
 
     _value_col = ["ESS"]
     for time in timeline:
@@ -77,7 +79,7 @@ def make_inertia_graph(ws, period_name, timeline, time_format, area, m, uc_data,
             for name, area in ess_list
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Required"]
     for time in timeline:
@@ -85,13 +87,13 @@ def make_inertia_graph(ws, period_name, timeline, time_format, area, m, uc_data,
             uc_dicts.demand_para["value"][time, area] * uc_dicts.demand_para["M_req"][time, area]
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _make_constraint_chart(
         ws,
         "Inertia constant in " + area + " on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -99,6 +101,7 @@ def make_inertia_graph(ws, period_name, timeline, time_format, area, m, uc_data,
         y_axis_title="[MW・s]",
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad(" ", 12)

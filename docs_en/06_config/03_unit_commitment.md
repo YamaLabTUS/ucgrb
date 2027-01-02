@@ -240,7 +240,7 @@ Variable that determines whether or not the energy storage system's storage capa
 
 ## Nuclear and thermal power generators
 
-### set_ramp_constr
+### set_ramp_constrs
 
 - **Type: Boolean**
 - **default value: `True`**

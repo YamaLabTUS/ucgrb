@@ -2,6 +2,8 @@
 
 本プロジェクトでは、pytestを使用した単体テストを実施しています。
 
+develop / main への Pull Request では、同じテストが GitHub Actions で自動実行される（「[GitHub Actions による自動確認（CI）](05_ci.md)」を参照）。
+
 ## テストディレクトリ構成
 
 ```
@@ -31,6 +33,12 @@ poetry run pytest tests/ -v
 
 ```bash
 poe test
+```
+
+uv で環境を構築している場合は、`poetry run` を `uv run --locked` に読み替える（以下のすべてのコマンドで同様）。
+
+```bash
+uv run --locked pytest tests/ -v
 ```
 
 ### 特定のテストファイルを実行
@@ -81,6 +89,25 @@ poetry run pytest tests/ -m integration -v
 # 実行に時間がかかるテストをスキップ
 poetry run pytest tests/ -m "not slow" -v
 ```
+
+## 手動で実行する補助スクリプト（tests/manual）
+
+`tests/manual` のスクリプトは pytest では実行されない。有償ライセンスが必要な規模の事例で、必要に応じて手動で実行する。
+
+| スクリプト | 用途 |
+|---|---|
+| `compare_xlsx.py` | 2つの結果 xlsx（または結果ディレクトリ）の数値を比較する |
+| `profile_output.py` | 結果ファイル出力（output_result）の処理時間を計測し、時間のかかっている関数を一覧にする |
+
+`profile_output.py` は main.py と同じ場所（ucgrb の1つ上のディレクトリ）で実行する。
+
+```bash
+python ucgrb/tests/manual/profile_output.py config.yml
+```
+
+カレントディレクトリに `output_profile_<日時>.txt`（ステップごとの出力時間と、累積時間の上位の関数）と `output_profile_<日時>.prof`（pstats 形式の生データ）が保存される。
+
+実行中の途中経過は画面に表示されない（結果ディレクトリの `console.log` に保存される）。Windows のコンソールは、ウィンドウ内をクリックして選択状態になると、画面へ出力しようとしたプログラムが止まり、計測時間が狂うためである。画面にも表示したい場合は `--show-output` を付ける。
 
 ## 新しいテストの追加方法
 

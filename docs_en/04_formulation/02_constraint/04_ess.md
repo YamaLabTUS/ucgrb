@@ -147,7 +147,7 @@ $$
         & \qquad (2\text{-}4\text{-}4\text{-}2)
 \\
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
-   \leq & \; P_{ess}^{\text{discharge}\,\text{MAX}} dchg_{t,ess}
+   \leq &  P_{ess}^{\text{discharge}\,\text{MAX}} dchg_{t,ess}
    \- p_{t,ess}^{\text{discharge}} \notag
    \\
         &  + p_{t,ess}^{\text{charge}}
@@ -177,6 +177,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
    \+ p_{t,ess}^{\text{Tert}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -185,6 +186,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
    \+ p_{t,ess}^{\text{Tert}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -203,6 +205,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
    \+ p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -211,6 +214,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
    \+ p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -240,6 +244,7 @@ $$
 \begin{aligned}
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -247,6 +252,7 @@ $$
 \\
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -430,5 +436,35 @@ $$
     & = 0
     & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
     & \qquad (2\text{-}4\text{-}11\text{-}2)
+\end{aligned}
+$$
+
+During a planned outage, the ESS is treated as completely stopped and does not offer any reserve. With only the two equations above, the state during a planned outage would be the same as standby (neither discharging nor charging), and the ESS could still offer tertiary reserve under the reserve capacity constraints in Section 5. The reserve is therefore also fixed to 0. Offering tertiary reserve in standby that is not a planned outage is unchanged.
+
+$$
+\begin{aligned}
+   p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}3)
+\\
+   p_{t,ess}^{\text{Tert}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\text{Tert}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}4)
+\end{aligned}
+$$
+
+In the day-ahead scheduling with `formulation_type: "delta-kW-bid"`, the following equation is used instead of Equation (2-4-11-4). In the intra-day scheduling, the tertiary reserve is included in the discharge and charge power, which are 0 during a planned outage.
+
+$$
+\begin{aligned}
+   p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}5)
 \end{aligned}
 $$

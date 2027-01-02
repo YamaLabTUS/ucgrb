@@ -17,6 +17,7 @@ from .._make_dir import _make_dir
 from ..stopwatch import StopWatch
 from ._make_info_file import (
     _append_csv_data_dir_to_info_file,
+    _append_optimization_result_to_info_file,
     _make_info_file,
     _update_info_file_on_exit,
 )
@@ -75,6 +76,12 @@ class UCData:
     def update_info_file_on_exit(self, sw=None):
         """全工程終了時に実行情報ファイルをアップデートする."""
         _update_info_file_on_exit(self, sw)
+
+    def append_optimization_result_to_info_file(self, m, i):
+        """最適化1回分の結果とGurobiパラメータを実行情報ファイルに追記する."""
+        _append_optimization_result_to_info_file(
+            self, m, self.config["rolling_opt_list"][i]["name"]
+        )
 
     def _initialize_config(self, sw=None):
         """設定値を初期化する."""

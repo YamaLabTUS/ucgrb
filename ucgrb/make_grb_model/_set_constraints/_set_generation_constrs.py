@@ -104,12 +104,17 @@ def _set_generation_constrs_simple(m, uc_data, uc_dicts):
         )
 
     if uc_data.config["set_e_max_constrs"] & hasattr(uc_dicts, "max_energy"):
+        # 窓（考慮開始時刻から N 日分）は引き継ぎ期間（前期間）から始まる場合があるため、
+        # 発電量の和は前期間を含む timeline_w_pre_period から取る（前期間の発電量は前回の
+        # 最適化結果で固定されている）。窓がすべて前期間に入る場合は、その日の上限は
+        # 前回までの最適化で考慮済みなので制約を作らない。
+        _first_time = dt.datetime.strptime(uc_dicts.timeline.iloc[0], "%Y-%m-%dT%H-%M-%S")
         for _N in uc_dicts.max_energy.keys():
             _T_N = int(_N * 24 / tsg_ratio)
             _const = m.addConstrs(
                 (
                     uc_dicts.p.sum(
-                        uc_dicts.timeline[
+                        uc_dicts.timeline_w_pre_period[
                             dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") : (
                                 dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") + _td * (_T_N - 1)
                             )
@@ -121,6 +126,8 @@ def _set_generation_constrs_simple(m, uc_data, uc_dicts):
                     * tsg_ratio
                     <= uc_dicts.max_energy_para[_N]["value"][time, name]
                     for time, name in uc_dicts.max_energy[_N]
+                    if dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") + _td * (_T_N - 1)
+                    >= _first_time
                 ),
                 "max_energy(" + str(_N) + ")",
             )
@@ -408,12 +415,17 @@ def _set_generation_constrs_delta_kW(m, uc_data, uc_dicts):
         )
 
     if uc_data.config["set_e_max_constrs"] & hasattr(uc_dicts, "max_energy"):
+        # 窓（考慮開始時刻から N 日分）は引き継ぎ期間（前期間）から始まる場合があるため、
+        # 発電量の和は前期間を含む timeline_w_pre_period から取る（前期間の発電量は前回の
+        # 最適化結果で固定されている）。窓がすべて前期間に入る場合は、その日の上限は
+        # 前回までの最適化で考慮済みなので制約を作らない。
+        _first_time = dt.datetime.strptime(uc_dicts.timeline.iloc[0], "%Y-%m-%dT%H-%M-%S")
         for _N in uc_dicts.max_energy.keys():
             _T_N = int(_N * 24 / tsg_ratio)
             _const = m.addConstrs(
                 (
                     uc_dicts.p.sum(
-                        uc_dicts.timeline[
+                        uc_dicts.timeline_w_pre_period[
                             dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") : (
                                 dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") + _td * (_T_N - 1)
                             )
@@ -425,6 +437,8 @@ def _set_generation_constrs_delta_kW(m, uc_data, uc_dicts):
                     * tsg_ratio
                     <= uc_dicts.max_energy_para[_N]["value"][time, name]
                     for time, name in uc_dicts.max_energy[_N]
+                    if dt.datetime.strptime(time, "%Y-%m-%dT%H-%M-%S") + _td * (_T_N - 1)
+                    >= _first_time
                 ),
                 "max_energy(" + str(_N) + ")",
             )

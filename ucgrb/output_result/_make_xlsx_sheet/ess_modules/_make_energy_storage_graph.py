@@ -5,7 +5,7 @@
 
 各ESSのエネルギー状態を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -36,20 +36,21 @@ def make_energy_storage_graph(
 
     """
     _header_col = [name + "_Ene"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app = _ColumnAppender(ws)
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     _value_col = ["Energy"]
     for time in timeline:
         _value = uc_dicts.e_ess[time, name, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Capacity"]
     for time in timeline:
         _value = uc_dicts.ess_para["E_CAP"][name, area]
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Max"]
     for time in timeline:
@@ -59,7 +60,7 @@ def make_energy_storage_graph(
             / 100
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Min"]
     for time in timeline:
@@ -69,7 +70,7 @@ def make_energy_storage_graph(
             / 100
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Energy Plan"]
     for time in timeline:
@@ -91,13 +92,14 @@ def make_energy_storage_graph(
         else:
             _value = ""
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
+    _place_col = _app.max_col + 2
     _make_constraint_chart(
         ws,
         "Energy storage in " + name + " on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_place_col,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -107,5 +109,6 @@ def make_energy_storage_graph(
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    # グラフの配置（_make_constraint_chart）で place_col 列にセルが作られるため、反映する
+    _app.note_cell(_place_col)
+    _app.pad(" ", 12)

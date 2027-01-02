@@ -50,7 +50,8 @@ def _make_max_energy_dicts(uc_data, uc_dicts, opt_num):
     _td = uc_data.config["time_series_granularity"]
 
     if "E_MAX_start_time" in _opt:
-        _start_time = _opt["E_MAX_start_time"]
+        # 設定ファイルで引用符を付けると文字列になるため、時刻に変換する
+        _start_time = pd.Timestamp(_opt["E_MAX_start_time"])
     else:
         _check_time = (datetime.fromisoformat("2021-01-01") + timedelta(minutes=_td)).time()
         _start_time = uc_dicts.timeline_w_pre_period.at_time(_check_time).keys()[0]

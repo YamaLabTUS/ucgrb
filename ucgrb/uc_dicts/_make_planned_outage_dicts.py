@@ -28,8 +28,12 @@ def _make_planned_outage_dicts(uc_data, uc_dicts):
 
         if hasattr(uc_data.power_system, "planned_outage"):
             for plan in uc_data.power_system.planned_outage.itertuples():
-                _s = pd.to_datetime(plan.start_time).round(_f) + timedelta(minutes=_td)
-                _e = pd.to_datetime(plan.end_time).round(_f)
+                # 実時刻を最も近いコマ境界に丸める（ちょうど半分は切り上げ）.
+                # pd.Timestamp.round は偶数側への丸めで、:30 ちょうどの扱いが時刻により
+                # 変わってしまうため、半コマ足してから切り捨てる.
+                _half = timedelta(minutes=_td / 2)
+                _s = (pd.to_datetime(plan.start_time) + _half).floor(_f) + timedelta(minutes=_td)
+                _e = (pd.to_datetime(plan.end_time) + _half).floor(_f)
                 _df = pd.date_range(_s, _e, freq=_f).to_series().dt.strftime(_fmt)
                 _new_tl_set = set(_target_period.values.tolist()) & set(_df.values.tolist())
 

@@ -9,6 +9,7 @@ Created on Fry Dec 17 12:54:00 2021
 """
 import gurobipy as gp
 
+from ._console_log import ConsoleLog
 from .make_grb_model import make_grb_model
 from .output_result import output_result
 from .stopwatch import StopWatch
@@ -26,11 +27,22 @@ def ucgrb(config_path="config.yml"):
     config_path : str, optional
         設定ファイルのパス, by default "config.yml"
     """
+    # コンソール出力を結果ディレクトリのログファイル（console.log）にも保存する
+    with ConsoleLog() as console_log:
+        _run(config_path, console_log)
+
+
+def _run(config_path, console_log):
+    """UC最適化の全工程を実行する（ucgrb の本体）."""
     # 計算時間測定開始
     sw = StopWatch()
 
     # データのインポート
     uc_data = UCData(config_path, sw)
+    if uc_data.config["export_console_log"]:
+        console_log.open(uc_data.config["_export_dir"] / "console.log")
+    else:
+        console_log.discard()
     sw.lap("データのインポート")
 
     # 辞書型へのデータ整形
@@ -77,6 +89,9 @@ def ucgrb(config_path="config.yml"):
             else:
                 # INFEASIBLE 以外の非 Optimal も診断情報を出力（status コードをファイル名に付与）
                 uc_model.write(f"diagnosis_status_{uc_model.Status}.log")
+
+        # 最適化結果（ObjVal・ObjBound・達成ギャップ等）と適用パラメータを実行情報ファイルに記録
+        uc_data.append_optimization_result_to_info_file(uc_model, i)
 
         # 結果の出力
         output_result(uc_model, uc_data, uc_dicts, i)

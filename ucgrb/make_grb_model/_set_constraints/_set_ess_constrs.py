@@ -127,7 +127,7 @@ def _set_ess_constrs_simple(m, uc_data, uc_dicts):
             (
                 uc_dicts.p_ess_gf_lfc_up[time, name, area]
                 + uc_dicts.p_ess_tert_up[time, name, area]
-                <= uc_dicts.ess_para["P_d_MAX"][name, area]
+                <= _available_ess_capacity(uc_dicts, "P_d_MAX", "P_d_des", time, name, area)
                 - uc_dicts.p_ess_d[time, name, area]
                 + uc_dicts.p_ess_c[time, name, area]
                 for time in uc_dicts.timeline
@@ -139,7 +139,7 @@ def _set_ess_constrs_simple(m, uc_data, uc_dicts):
             (
                 uc_dicts.p_ess_gf_lfc_down[time, name, area]
                 + uc_dicts.p_ess_tert_down[time, name, area]
-                <= uc_dicts.ess_para["P_c_MAX"][name, area]
+                <= _available_ess_capacity(uc_dicts, "P_c_MAX", "P_c_des", time, name, area)
                 - uc_dicts.p_ess_c[time, name, area]
                 + uc_dicts.p_ess_d[time, name, area]
                 for time in uc_dicts.timeline
@@ -271,6 +271,19 @@ def _set_ess_constrs_simple(m, uc_data, uc_dicts):
                     uc_dicts.dchg_ess[time, name, area].setAttr("ub", 0)
                     uc_dicts.chg_ess[time, name, area].setAttr("lb", 0)
                     uc_dicts.chg_ess[time, name, area].setAttr("ub", 0)
+                    # 計画停止中は完全停止として扱い、調整力も供出しない
+                    _fix_ess_reserve_to_zero(
+                        uc_dicts,
+                        [
+                            "p_ess_gf_lfc_up",
+                            "p_ess_gf_lfc_down",
+                            "p_ess_tert_up",
+                            "p_ess_tert_down",
+                        ],
+                        time,
+                        name,
+                        area,
+                    )
 
 
 def _set_ess_constrs_delta_kW(m, uc_data, uc_dicts):
@@ -404,7 +417,7 @@ def _set_ess_constrs_delta_kW(m, uc_data, uc_dicts):
             uc_dicts.constrs_p_ess_res_max_up = m.addConstrs(
                 (
                     uc_dicts.p_ess_gf_lfc_up[time, name, area] + _p_ess_tert_up[time, name, area]
-                    <= uc_dicts.ess_para["P_d_MAX"][name, area]
+                    <= _available_ess_capacity(uc_dicts, "P_d_MAX", "P_d_des", time, name, area)
                     - uc_dicts.p_ess_d[time, name, area]
                     + uc_dicts.p_ess_c[time, name, area]
                     for time in uc_dicts.timeline
@@ -416,7 +429,7 @@ def _set_ess_constrs_delta_kW(m, uc_data, uc_dicts):
                 (
                     uc_dicts.p_ess_gf_lfc_down[time, name, area]
                     + _p_ess_tert_down[time, name, area]
-                    <= uc_dicts.ess_para["P_c_MAX"][name, area]
+                    <= _available_ess_capacity(uc_dicts, "P_c_MAX", "P_c_des", time, name, area)
                     - uc_dicts.p_ess_c[time, name, area]
                     + uc_dicts.p_ess_d[time, name, area]
                     for time in uc_dicts.timeline
@@ -710,6 +723,44 @@ def _set_ess_constrs_delta_kW(m, uc_data, uc_dicts):
                     uc_dicts.dchg_ess[time, name, area].setAttr("ub", 0)
                     uc_dicts.chg_ess[time, name, area].setAttr("lb", 0)
                     uc_dicts.chg_ess[time, name, area].setAttr("ub", 0)
+                    # 計画停止中は完全停止として扱い、調整力も供出しない
+                    _fix_ess_reserve_to_zero(
+                        uc_dicts,
+                        [
+                            "p_ess_gf_lfc_up",
+                            "p_ess_gf_lfc_down",
+                            "p_ess_delta_kW_tert_up",
+                            "p_ess_delta_kW_tert_down",
+                        ],
+                        time,
+                        name,
+                        area,
+                    )
+
+
+def _available_ess_capacity(uc_dicts, max_key, des_key, time, name, area):
+    """
+    出力低下を差し引いた ESS の放電（充電）能力 max(P_MAX − P_des, 0) を返す.
+
+    調整力確保可能量制約の右辺に用いる。出力低下量は辞書作成時に P_MAX − P_MIN を
+    上限として切られるので通常は負にならないが、念のため 0 で下限を切る。
+    """
+    return max(uc_dicts.ess_para[max_key][name, area] - getattr(uc_dicts, des_key)[time, name], 0)
+
+
+def _fix_ess_reserve_to_zero(uc_dicts, var_names, time, name, area):
+    """
+    計画停止中の ESS の調整力変数を 0 に固定する.
+
+    計画停止は完全停止として扱う（待機中とは異なり、三次調整力も供出しない）。
+    変数が作られていない設定（当日計画など）や、対象時刻に変数がない場合は何もしない。
+    """
+    for _var_name in var_names:
+        _vars = getattr(uc_dicts, _var_name, None)
+        if _vars is None or (time, name, area) not in _vars:
+            continue
+        _vars[time, name, area].setAttr("lb", 0)
+        _vars[time, name, area].setAttr("ub", 0)
 
 
 def _remove_duplicate_constr_about_ess(m, uc_data, uc_dicts):

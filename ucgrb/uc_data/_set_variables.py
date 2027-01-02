@@ -59,11 +59,11 @@ def _set_variables(uc_data):
     else:
         if "set_p_ess_tert" not in uc_data.config:
             uc_data.config["set_p_ess_tert"] = True
-    if "set_e_ess " not in uc_data.config:
+    if "set_e_ess" not in uc_data.config:
         uc_data.config["set_e_ess"] = True
-    if "set_e_ess_short " not in uc_data.config:
+    if "set_e_ess_short" not in uc_data.config:
         uc_data.config["set_e_ess_short"] = True
-    if "set_e_ess_surplus " not in uc_data.config:
+    if "set_e_ess_surplus" not in uc_data.config:
         uc_data.config["set_e_ess_surplus"] = True
     if "set_dchg_and_chg_ess" not in uc_data.config:
         uc_data.config["set_dchg_and_chg_ess"] = True

@@ -92,7 +92,7 @@ time_series_not_to_be_interpolated:
 または
 
 ```yaml
-time_series_to_be_linearly_interpolated: ["E_R_plan"]
+time_series_not_to_be_interpolated: ["E_R_plan"]
 ```
 
 

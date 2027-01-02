@@ -147,7 +147,7 @@ $$
         & \qquad (2\text{-}4\text{-}4\text{-}2)
 \\
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
-   \leq & \; P_{ess}^{\text{discharge}\,\text{MAX}} dchg_{t,ess}
+   \leq &  P_{ess}^{\text{discharge}\,\text{MAX}} dchg_{t,ess}
    \- p_{t,ess}^{\text{discharge}} \notag
    \\
         &  + p_{t,ess}^{\text{charge}}
@@ -177,6 +177,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
    \+ p_{t,ess}^{\text{Tert}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -185,6 +186,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
    \+ p_{t,ess}^{\text{Tert}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -203,6 +205,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
    \+ p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -211,6 +214,7 @@ $$
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
    \+ p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -240,6 +244,7 @@ $$
 \begin{aligned}
    p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
     & \leq P_{ess}^{\text{discharge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{discharge}\,\text{des}}
    \- p_{t,ess}^{\text{discharge}}
    \+ p_{t,ess}^{\text{charge}}
     & \forall t \in T, \forall ess \in ESS
@@ -247,6 +252,7 @@ $$
 \\
    p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}}
     & \leq P_{ess}^{\text{charge}\,\text{MAX}}
+   \- P_{t,ess}^{\text{charge}\,\text{des}}
    \- p_{t,ess}^{\text{charge}}
    \+ p_{t,ess}^{\text{discharge}}
     & \forall t \in T, \forall ess \in ESS
@@ -430,5 +436,35 @@ $$
     & = 0
     & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
     & \qquad (2\text{-}4\text{-}11\text{-}2)
+\end{aligned}
+$$
+
+計画停止中は完全停止として扱い、調整力も供出しない。上の 2 式だけでは、計画停止中の状態は待機中（放電も充電もしない状態）と同じになり、5 節の調整力確保可能量制約により三次調整力を供出できてしまうため、調整力も 0 に固定する。計画停止でない待機中に三次調整力を供出できる扱いは変えない。
+
+$$
+\begin{aligned}
+   p_{t,ess}^{\text{GF\\&LFC}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\text{GF\\&LFC}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}3)
+\\
+   p_{t,ess}^{\text{Tert}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\text{Tert}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}4)
+\end{aligned}
+$$
+
+`formulation_type: "delta-kW-bid"` の前日計画では、式 (2-4-11-4) の代わりに次式とする。当日計画では、三次調整力は放電・充電の電力量に含まれ、計画停止中は 0 になる。
+
+$$
+\begin{aligned}
+   p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{UP}}
+    & = 0, \quad
+   p_{t,ess}^{\Delta\text{kW}\,\text{Tert}\,\text{DOWN}} = 0
+    & \forall t \in T_{ess}^{\text{Planned Outage}} , \forall ess \in ESS
+    & \qquad (2\text{-}4\text{-}11\text{-}5)
 \end{aligned}
 $$

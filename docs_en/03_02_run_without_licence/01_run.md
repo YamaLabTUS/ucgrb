@@ -11,7 +11,9 @@ As an example, we show the procedure for implementation with the following setti
 
 The procedure is as follows:
 
-1. Clone this repository.
+1. Install [uv](https://docs.astral.sh/uv/) (see "[Requirement](../02_requirement.md#uv)" for how). After installation, reopen the console such as PowerShell.
+
+2. Clone this repository.
 
        ```cmd
        git clone https://github.com/YamaLabTUS/ucgrb.git
@@ -19,7 +21,7 @@ The procedure is as follows:
        **Reference: [https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)**
 
 
-2. Create the following script "main.py" and configuration file "config.yml" in the same directory as this repository.
+3. Create the following script "main.py" and configuration file "config.yml" in the same directory as this repository.
 
    **main.py**
 
@@ -50,33 +52,19 @@ The procedure is as follows:
 
    <img src="../img/03/directories_5.png" width="300" alt="Construct of directories">
 
-3. Open a console such as PowerShell, go to the repository (ucgrb), and set up the poetry virtual environment.
+4. In a console such as PowerShell, go to the location where main.py is located and run the following.
 
-  ```cmd
-  cd ucgrb
-  poetry install
-  ```
+   ```cmd
+   uv run --project ucgrb --locked python main.py
+   ```
 
-4. Run "main.py" on the virtual environment. There are mainly two methods.
+   - On the first run, Python and the required packages are installed automatically, and the virtual environment is created in `.venv` inside ucgrb. From the second run on, the script simply runs.
+   - `--project ucgrb` tells uv to look for the project (`pyproject.toml`, the lock file, etc.) in ucgrb. The working directory does not change, so main.py and the configuration file are read relative to the current location.
+   - With `--locked`, it runs with the versions pinned in the lock file (the standard environment of ucgrb). If the lock file is not consistent with `pyproject.toml`, uv stops with an error without rewriting the lock file.
 
-  - Activate the poetry virtual environment, change the working directory to the location where main.py is located using cd command, and run `python main.py`. In PowerShell, you can execute it with the following input:
+5. The directory "result" is created in the location where main.py was run, and the execution information file "info.txt", "console.log" (a copy of what was printed to the screen) and result files (xlsx, json.zip) are output in the result directory.
 
-    ```cmd
-    $envPath = poetry env info --path
-    & "$envPath\Scripts\Activate.ps1"
-    cd ../
-    python main.py
-    ```
+**Other ways to run**
 
-  - On macOS (Terminal), you can execute it with the following input:
-
-    ```bash
-    source $(poetry env info --path)/bin/activate
-    cd ../
-    python main.py
-    ```
-
-  - After starting VScode or spyder and specifying the interpolator as the poetry virtual environment, open "main.py" and execute it.
-
-
-5. The directory "result" is created in the root directory of this repository, and the execution information file "info.txt" and result files (xlsx, json.zip) are output in the result directory.
+- From VScode or spyder: set the interpreter to the virtual environment (`.venv` inside ucgrb), then open "main.py" and execute it. The virtual environment is created by running the command above once, or by running `uv sync --locked` inside ucgrb.
+- With Poetry: run `poetry sync` inside ucgrb to build the virtual environment, activate it (PowerShell: `.venv\Scripts\Activate.ps1`, macOS: `source .venv/bin/activate`), and then run `python main.py` from the location where main.py is located. See "[Dependency version management](../07_for_developer/04_dependency_management.md)" for details.

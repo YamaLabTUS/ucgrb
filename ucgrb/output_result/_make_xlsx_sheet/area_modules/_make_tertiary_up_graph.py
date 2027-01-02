@@ -5,7 +5,7 @@ Tertiary (Up) グラフ生成モジュール.
 
 各地域の三次調整力（上げ）を示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -33,6 +33,8 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     # 三次調整力制制約（上げ）
     # ラベル名を当日計画と前日計画で区別
     if uc_data.config.get("formulation_type") != "delta-kW-bid":
@@ -45,8 +47,8 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
     else:
         _tert_up_header = "Tertiary (Up)"
     _header_col = [_tert_up_header] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     # 高速化のため、ESSのリストを事前に取得
     ess_list = list(uc_dicts.ess.select("*", area))
@@ -70,7 +72,7 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
             else:
                 _value = 0
             _value_col.append(_value)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
 
     _value_col = ["ESS"]
     for time in timeline:
@@ -85,19 +87,19 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
         else:
             _value = 0
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["WF"]
     for time in timeline:
         _value = uc_dicts.p_wf_tert_up[time, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["PV"]
     for time in timeline:
         _value = uc_dicts.p_pv_tert_up[time, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Inflow by tie"]
     # 該当する連系線のリストを事前に取得（高速化のため）
@@ -114,7 +116,7 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
             if f == area
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Outflow by tie"]
     for time in timeline:
@@ -129,13 +131,13 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
             if f == area
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Short"]
     for time in timeline:
         _value = uc_dicts.p_tert_up_short[time, area].X
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Required (PV)"]
     for time in timeline:
@@ -148,7 +150,7 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
         else:
             _value = 0
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Required (WF)"]
     for time in timeline:
@@ -161,13 +163,13 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
         else:
             _value = 0
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _make_constraint_chart(
         ws,
         "Tertiary (Up) in " + area + " on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -175,6 +177,7 @@ def make_tertiary_up_graph(ws, period_name, timeline, time_format, area, m, uc_d
         len_linegraph=2,
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value=" ")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad(" ", 12)

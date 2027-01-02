@@ -429,6 +429,7 @@ CSV files with "time" in column A of the first row are treated as time series da
 - Column A in row 1 is "start_day" and specifies the start date of the constraint period.
   - Example: In E_3_day_MAX.csv, a value in the row with start_day 2016/4/1 indicates "the maximum energy output for the 3-day period from 2016/4/1 to 2016/4/3".
 - If blank, the constraint period starting from that date is not considered.
+- **Note**: When ***N*** is 2 or more, the limit is not correctly considered in rolling optimization. The start date of the constraint period shifts with each optimization, so a run with no matching row stops with an error. Even if a row is given for every day, only the generation in the inherited period and the optimization period of that run is summed. This problem does not occur when ***N***=1.
 
 ### Example
 [data_set/data-example/generation/E_1_day_MAX.csv](../../data_set/data-example/generation/E_1_day_MAX.csv)

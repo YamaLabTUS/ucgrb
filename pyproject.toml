@@ -1,30 +1,43 @@
-[tool.poetry]
+[project]
 name = "ucgrb"
-version = "7.0.1"
+version = "7.1.0"
 description = "Unit Commitment (UC) optimization for multi-area power systems connected by tie lines using Gurobi Optimizer."
-authors = ["YamaLabTUS"]
+authors = [{ name = "YamaLabTUS" }]
 license = "MIT"
 readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "pandas>=2.2.1,<3",
+    "openpyxl==3.1.3", # 表示くずれバグ防止のため、3.1.3で固定 (Fixed to 3.1.3 to prevent display corruption bug)
+    "gurobipy>=12.0.1,<14",
+    "pyyaml>=6.0.1,<7",
+]
 
-[tool.poetry.dependencies]
-python = "^3.12"
-pandas = "^2.2.1"
-openpyxl = "3.1.3" #表示くずれバグ防止のため、3.1.3で固定 (Fixed to 3.1.3 to prevent display corruption bug)
-gurobipy = ">=12.0.1,<14"
-pyyaml = "^6.0.1"
+# PEP 735 dependency groups: uv と Poetry (>=2.2) が解釈する
+[dependency-groups]
+dev = [
+    "spyder-kernels>=3.0.1,<4",
+    "poethepoet>=0.34.0,<0.35",
+    "black>=25.1.0,<26",
+    "isort>=6.0.0,<7",
+    "types-pyyaml>=6.0.12.20250809,<7",
+    "pytest>=8.0.0,<9",
+    "pytest-cov>=4.1.0,<5",
+]
 
-
+# Poetry 2.0/2.1 は [dependency-groups] を解釈しないため, 同内容を Poetry 形式でも併記する.
+# dev 依存を変更する場合は [dependency-groups] と本節の両方を更新すること.
 [tool.poetry.group.dev.dependencies]
-spyder-kernels = "^3.0.1"
-poethepoet = "^0.34.0"
-black = "^25.1.0"
-isort = "^6.0.0"
-types-pyyaml = "^6.0.12.20250809"
-pytest = "^8.0.0"
-pytest-cov = "^4.1.0"
+spyder-kernels = ">=3.0.1,<4"
+poethepoet = ">=0.34.0,<0.35"
+black = ">=25.1.0,<26"
+isort = ">=6.0.0,<7"
+types-pyyaml = ">=6.0.12.20250809,<7"
+pytest = ">=8.0.0,<9"
+pytest-cov = ">=4.1.0,<5"
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]
