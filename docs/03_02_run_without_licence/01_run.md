@@ -11,14 +11,16 @@ Gurobi Optimizerの有償版ライセンスを保有していない場合、制�
 
 具体的な手順は以下の通りである。
 
-1. 本レジストリをクローンする。
+1. [uv](https://docs.astral.sh/uv/) をインストールする（方法は「[必要環境](../02_requirement.md#uv)」を参照）。インストール後は、PowerShell 等のコンソールを開き直す。
+
+2. 本レジストリをクローンする。
 
     ```cmd
     git clone https://github.com/YamaLabTUS/ucgrb.git
     ```
     参考URL: [https://git-scm.com/book/ja/v2/Git-の基本-Git-リポジトリの取得](https://git-scm.com/book/ja/v2/Git-%E3%81%AE%E5%9F%BA%E6%9C%AC-Git-%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%E3%81%AE%E5%8F%96%E5%BE%97)
 
-2. 本レジストリと同一ディレクトリ内に以下のスクリプト「main.py」と設定ファイル「config.yml」を作成する。
+3. 本レジストリと同一ディレクトリ内に以下のスクリプト「main.py」と設定ファイル「config.yml」を作成する。
 
    **main.py**
 
@@ -49,31 +51,19 @@ Gurobi Optimizerの有償版ライセンスを保有していない場合、制�
 
    <img src="../img/03/directories_5.png" width="300" alt="Construct of directories">
 
-3. PowerShell等のコンソールを開いて、本レジストリ内(ucgrb)に移動し、poetryの仮想環境を構築する。
+4. PowerShell 等のコンソールで main.py がある場所に移動し、以下を実行する。
 
-  ```cmd
-  cd ucgrb
-  poetry install
-  ```
+   ```cmd
+   uv run --project ucgrb --locked python main.py
+   ```
 
+   - 初回の実行時に、Python と必要なパッケージが自動でインストールされ、ucgrb 内の `.venv` に仮想環境が作成される。2回目以降は、そのまま実行される。
+   - `--project ucgrb` は、プロジェクト（`pyproject.toml`、ロックファイル等）を ucgrb から探す指定である。作業ディレクトリは変わらないため、main.py や設定ファイルは、今いる場所を基準に読み込まれる。
+   - `--locked` を付けると、ロックファイルに固定されたバージョン（ucgrb の標準環境）で実行される。ロックファイルが `pyproject.toml` と整合していない場合は、ロックファイルを書き換えずにエラーで停止する。
 
-4. 仮想環境上で「main.py」を実行する。主に以下の2つの方法がある。
+5. main.py を実行した場所にディレクトリ「result」が生成され、その中に、実行情報ファイル「info.txt」、画面に出力した内容を保存した「console.log」、結果ファイル（xlsx、json.zip）が出力される。
 
-  - poetryの仮想環境をアクティベート（有効化）し、main.pyがある場所にcdコマンドで移動し、`python main.py`を実行する。PowerShellでは以下の入力で実行することができる。
-    ```cmd
-    $envPath = poetry env info --path
-    & "$envPath\Scripts\Activate.ps1"
-    cd ../
-    python main.py
-    ```
+**その他の実行方法**
 
-  - macOS（Terminal）では以下の入力で実行することができる。
-    ```bash
-    source $(poetry env info --path)/bin/activate
-    cd ../
-    python main.py
-    ```
-
-  - VScodeやspyderを起動して、インターポレーターをpoetryの仮想環境に指定したのち、「main.py」を開き、実行する。
-
-5. 本レポジトリのルートディレクトリの中にディレクトリ「result」が生成され、その中に、実行情報ファイル「info.txt」と結果ファイル（xlsx、json.zip）が出力される
+- VScode や spyder から実行する場合: インタープリターに仮想環境（ucgrb 内の `.venv`）を指定したのち、「main.py」を開き、実行する。仮想環境は、上記のコマンドを一度実行するか、ucgrb 内で `uv sync --locked` を実行すると作成される。
+- Poetry を用いる場合: ucgrb 内で `poetry sync` を実行して仮想環境を構築し、仮想環境を有効化（PowerShell: `.venv\Scripts\Activate.ps1`、macOS: `source .venv/bin/activate`）してから、main.py がある場所で `python main.py` を実行する。詳細は「[依存パッケージのバージョン管理](../07_for_developer/04_dependency_management.md)」を参照。

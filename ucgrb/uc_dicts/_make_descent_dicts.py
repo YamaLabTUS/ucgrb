@@ -53,7 +53,9 @@ def _make_descent_dicts(uc_data, uc_dicts):
         print("=" * 80)
         print("🔧 対処方法:")
         print("   1. descent.csvファイルの形式を確認してください")
-        print("   2. 必須列 'name', 'P_des', 'start_time', 'end_time' が存在するか確認してください")
+        print(
+            "   2. 必須列 'name', 'P_des', 'start_time', 'end_time' が存在するか確認してください"
+        )
         print("   3. 数値データの形式が正しいか確認してください")
         print("   4. 日時形式が正しいか確認してください")
         print("   5. 設定ファイルの 'make_descent_dicts' 項目を確認してください")

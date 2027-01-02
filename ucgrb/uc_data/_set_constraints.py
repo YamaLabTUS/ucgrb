@@ -48,7 +48,7 @@ def _set_constraints(uc_data):
         uc_data.config["set_p_ess_max_constrs"] = True
     if "set_p_ess_min_constrs" not in uc_data.config:
         uc_data.config["set_p_ess_min_constrs"] = True
-    if "set_dchg_and_chg_ess_constrs " not in uc_data.config:
+    if "set_dchg_and_chg_ess_constrs" not in uc_data.config:
         uc_data.config["set_dchg_and_chg_ess_constrs"] = True
     if "set_p_ess_gf_lfc_max_constrs" not in uc_data.config:
         uc_data.config["set_p_ess_gf_lfc_max_constrs"] = True

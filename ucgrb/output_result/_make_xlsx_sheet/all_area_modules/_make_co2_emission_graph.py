@@ -7,7 +7,7 @@ CO2 Emission グラフ生成モジュール.
 """
 from openpyxl.styles import Font
 
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_object_function_chart import _make_object_function_chart
 
 
@@ -33,13 +33,15 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     tsg_ratio = int(uc_data.config["time_series_granularity"]) / 60
 
     # CO2排出量
-    ws.insert_cols(ws.max_column, 2)  # 総排出量表示用に2列追加
+    _app.insert_before_last(2)  # 総排出量表示用に2列追加
     _header_col = ["CO2 Emission"] + list(timeline.keys().strftime(time_format)) + ["Sum"]
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
     total = 0
 
     num_g_type = 0
@@ -65,7 +67,7 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
             _value_col.append(_value)
             _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
         _value_col = ["Intc (" + g_type + ")"]
@@ -88,7 +90,7 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
             _value_col.append(_value)
             _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
         _value_col = ["Start Up (" + g_type + ")"]
@@ -110,7 +112,7 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
             _value_col.append(_value)
             _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
     ws.cell(column=_start_col - 2, row=1, value="Total CO2 Emission [tCO2]")
@@ -123,7 +125,7 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
         ws,
         "CO2 Emission in All Area on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -131,6 +133,7 @@ def make_co2_emission_graph(ws, period_name, timeline, time_format, m, uc_data, 
         y_axis_title="[tCO2]",
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value="")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad("", 12)

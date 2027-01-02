@@ -2,6 +2,8 @@
 
 This project provides unit tests based on pytest.
 
+For Pull Requests to develop / main, the same tests run automatically on GitHub Actions (see "[Automated checks with GitHub Actions (CI)](05_ci.md)").
+
 ## Test directory structure
 
 ```
@@ -31,6 +33,12 @@ Or use the poethepoet task:
 
 ```bash
 poe test
+```
+
+If the environment is built with uv, replace `poetry run` with `uv run --locked` (applies to all commands below).
+
+```bash
+uv run --locked pytest tests/ -v
 ```
 
 ### Run a specific test file
@@ -81,6 +89,25 @@ poetry run pytest tests/ -m integration -v
 # Skip time-consuming tests
 poetry run pytest tests/ -m "not slow" -v
 ```
+
+## Helper scripts run manually (tests/manual)
+
+The scripts in `tests/manual` are not run by pytest. Run them manually as needed, for cases large enough to require a paid license.
+
+| Script | Purpose |
+|---|---|
+| `compare_xlsx.py` | Compares the numbers in two result xlsx files (or result directories) |
+| `profile_output.py` | Measures the processing time of result file output (output_result) and lists the functions that take the most time |
+
+Run `profile_output.py` in the location where main.py is located (the parent directory of ucgrb).
+
+```bash
+python ucgrb/tests/manual/profile_output.py config.yml
+```
+
+`output_profile_<datetime>.txt` (output time per step and the top functions by cumulative time) and `output_profile_<datetime>.prof` (raw data in pstats format) are saved in the current directory.
+
+Progress is not shown on the screen during execution (it is saved to `console.log` in the result directory). This is because, on Windows, a program that tries to write to the console is suspended while the console window is in selection mode (after clicking inside it), which distorts the measured time. Add `--show-output` to also show the output on the screen.
 
 ## How to add new tests
 

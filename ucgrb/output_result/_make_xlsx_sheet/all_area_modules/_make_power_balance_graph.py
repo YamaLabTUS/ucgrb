@@ -5,7 +5,7 @@ Power Balance グラフ生成モジュール.
 
 全地域の需給バランスを示すグラフを作成する。
 """
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_constraint_chart import _make_constraint_chart
 
 
@@ -31,16 +31,18 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     _header_col = ["Power Balance"] + list(timeline.keys().strftime(time_format))
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
 
     _value_col = ["Others"]
     others_dict = uc_dicts.others_para["value"]
     for time in timeline:
         _value = sum(others_dict.get((time, area), 0) for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     for g_type in uc_dicts.generation_type:
         _value_col = [g_type]
@@ -51,7 +53,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                 uc_dicts.p[time, name, g_type, area].X for name, g_type, area in generation_list
             )
             _value_col.append(_value)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
 
     _value_col = ["Discharge of ESS"]
     # ESSのリストを事前に取得（高速化のため）
@@ -59,13 +61,13 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
     for time in timeline:
         _value = sum(uc_dicts.p_ess_d[time, name, area].X for name, area in ess_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Charge of ESS"]
     for time in timeline:
         _value = -sum(uc_dicts.p_ess_c[time, name, area].X for name, area in ess_list)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["WF"]
     for time in timeline:
@@ -76,7 +78,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
             for area in uc_dicts.area
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["PV"]
     for time in timeline:
@@ -87,42 +89,42 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
             for area in uc_dicts.area
         )
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Suppression of WF"]
     for time in timeline:
         _value = sum(uc_dicts.p_wf_suppr[time, area].X for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Suppression of PV"]
     for time in timeline:
         _value = sum(uc_dicts.p_pv_suppr[time, area].X for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Short"]
     for time in timeline:
         _value = sum(uc_dicts.p_short[time, area].X for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Surplus"]
     for time in timeline:
         _value = -sum(uc_dicts.p_surplus[time, area].X for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     _value_col = ["Demand"]
     demand_dict = uc_dicts.demand_para["value"]
     for time in timeline:
         _value = sum(demand_dict.get((time, area), 0) for area in uc_dicts.area)
         _value_col.append(_value)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
 
     # グラフに含める列数を計算
     _len_bargraph = len(uc_dicts.generation_type) + 9
-    _graph_end_col = ws.max_column
+    _graph_end_col = _app.max_col
 
     # グラフを作成
     _make_constraint_chart(
@@ -136,13 +138,14 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
         len_bargraph=_len_bargraph,
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
     # グラフ分だけ、列を追加する
-    ws.cell(column=ws.max_column + 1, row=1, value="")
-    ws.insert_cols(ws.max_column, 12)
+    _app.pad("", 12)
 
     # 当日計画で列を追記したかの判定基準（区切り空列の要否に使う）
-    _col_before_intra_day = ws.max_column
+    _col_before_intra_day = _app.max_col
 
     # 当日計画の場合のみ、追加の列を表に追記（グラフには反映しない）
     if uc_data.config["optimization_timing"] == "intra-day":
@@ -164,7 +167,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                         for name, g_type, area in generation_list_da
                     )
                     _value_col.append(_value)
-                _append_col(ws, _value_col)
+                _app.append(_value_col)
 
                 # p_{t,g}^{id,UP}
                 _value_col = ["p_{t,g}^{id,UP} (" + g_type + ")"]
@@ -176,7 +179,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                         for name, g_type, area in generation_list_id
                     )
                     _value_col.append(_value)
-                _append_col(ws, _value_col)
+                _app.append(_value_col)
 
                 # p_{t,g}^{id,DOWN}
                 _value_col = ["p_{t,g}^{id,DOWN} (" + g_type + ")"]
@@ -186,7 +189,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                         for name, g_type, area in generation_list_id
                     )
                     _value_col.append(_value)
-                _append_col(ws, _value_col)
+                _app.append(_value_col)
 
         # ESSについて、P_da_discharge, P_da_charge, p_ess_id_up, p_ess_id_downを追記
         if (
@@ -206,7 +209,7 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                     for name, area in ess_list_da
                 )
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
 
             _value_col = ["P_{t,ess}^{da,charge}"]
             for time in timeline:
@@ -215,14 +218,14 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                     uc_dicts.P_da_charge.get((time, name, area), 0) for name, area in ess_list_da
                 )
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
 
             # p_{t,ess}^{id,UP}
             _value_col = ["p_{t,ess}^{id,UP}"]
             for time in timeline:
                 _value = sum(uc_dicts.p_ess_id_up[time, name, area].X for name, area in ess_list)
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
 
             # p_{t,ess}^{id,DOWN}
             _value_col = ["p_{t,ess}^{id,DOWN}"]
@@ -231,10 +234,9 @@ def make_power_balance_graph(ws, period_name, timeline, time_format, m, uc_data,
                     uc_dicts.p_ess_id_down[time, name, area].X for name, area in ess_list
                 )
                 _value_col.append(_value)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
 
     # 当日計画で追記した列と後続ブロックを区切る空列。前日計画、および
     # delta-kW-no-market の当日計画（P_da 等が無く追記列が生じない）では追加しない。
-    if ws.max_column > _col_before_intra_day:
-        ws.cell(column=ws.max_column + 1, row=1, value="")
-        ws.insert_cols(ws.max_column, 1)
+    if _app.max_col > _col_before_intra_day:
+        _app.pad("", 1)

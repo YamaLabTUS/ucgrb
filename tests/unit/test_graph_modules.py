@@ -51,9 +51,11 @@ class TestGraphModules:
     @patch(
         "ucgrb.output_result._make_xlsx_sheet.area_modules._make_cost_graph._make_object_function_chart"
     )
-    @patch("ucgrb.output_result._make_xlsx_sheet.area_modules._make_cost_graph._append_col")
-    def test_make_cost_graph_day_ahead(self, mock_append, mock_chart, mock_worksheet):
+    @patch("ucgrb.output_result._make_xlsx_sheet.area_modules._make_cost_graph._ColumnAppender")
+    def test_make_cost_graph_day_ahead(self, mock_appender_cls, mock_chart, mock_worksheet):
         """前日計画でコストグラフが正しく作成されることを確認"""
+        mock_appender = mock_appender_cls.return_value
+        mock_appender.max_col = 10
         timeline = create_mock_timeline()
         mock_uc_data = create_mock_uc_data("day-ahead")
         mock_uc_data.config["graphical_prop_for_xlsx_graph"] = {"bar": {}}
@@ -139,16 +141,20 @@ class TestGraphModules:
         )
 
         # 最低限の確認：関数が正常に実行されること
-        assert mock_append.call_count > 0
+        assert mock_appender.append.call_count > 0
 
     @patch(
         "ucgrb.output_result._make_xlsx_sheet.area_modules._make_power_balance_graph._make_constraint_chart"
     )
     @patch(
-        "ucgrb.output_result._make_xlsx_sheet.area_modules._make_power_balance_graph._append_col"
+        "ucgrb.output_result._make_xlsx_sheet.area_modules._make_power_balance_graph._ColumnAppender"
     )
-    def test_make_power_balance_graph_day_ahead(self, mock_append, mock_chart, mock_worksheet):
+    def test_make_power_balance_graph_day_ahead(
+        self, mock_appender_cls, mock_chart, mock_worksheet
+    ):
         """前日計画で需給バランスグラフが正しく作成されることを確認"""
+        mock_appender = mock_appender_cls.return_value
+        mock_appender.max_col = 10
         timeline = create_mock_timeline()
         mock_uc_data = create_mock_uc_data("day-ahead")
         mock_uc_dicts = create_mock_uc_dicts_area("day-ahead")
@@ -182,16 +188,20 @@ class TestGraphModules:
         )
 
         # 最低限の確認：関数が正常に実行されること
-        assert mock_append.call_count > 0
+        assert mock_appender.append.call_count > 0
 
     @patch(
         "ucgrb.output_result._make_xlsx_sheet.area_modules._make_co2_emission_graph._make_object_function_chart"
     )
     @patch(
-        "ucgrb.output_result._make_xlsx_sheet.area_modules._make_co2_emission_graph._append_col"
+        "ucgrb.output_result._make_xlsx_sheet.area_modules._make_co2_emission_graph._ColumnAppender"
     )
-    def test_make_co2_emission_graph_day_ahead(self, mock_append, mock_chart, mock_worksheet):
+    def test_make_co2_emission_graph_day_ahead(
+        self, mock_appender_cls, mock_chart, mock_worksheet
+    ):
         """前日計画でCO2排出量グラフが正しく作成されることを確認"""
+        mock_appender = mock_appender_cls.return_value
+        mock_appender.max_col = 10
         timeline = create_mock_timeline()
         mock_uc_data = create_mock_uc_data("day-ahead")
         mock_uc_data.config["graphical_prop_for_xlsx_graph"] = {"bar": {}}
@@ -224,14 +234,18 @@ class TestGraphModules:
         )
 
         # 最低限の確認：関数が正常に実行されること
-        assert mock_append.call_count > 0
+        assert mock_appender.append.call_count > 0
 
     @patch(
         "ucgrb.output_result._make_xlsx_sheet.area_modules._make_inertia_graph._make_constraint_chart"
     )
-    @patch("ucgrb.output_result._make_xlsx_sheet.area_modules._make_inertia_graph._append_col")
-    def test_make_inertia_graph_day_ahead(self, mock_append, mock_chart, mock_worksheet):
+    @patch(
+        "ucgrb.output_result._make_xlsx_sheet.area_modules._make_inertia_graph._ColumnAppender"
+    )
+    def test_make_inertia_graph_day_ahead(self, mock_appender_cls, mock_chart, mock_worksheet):
         """前日計画で慣性定数グラフが正しく作成されることを確認"""
+        mock_appender = mock_appender_cls.return_value
+        mock_appender.max_col = 10
         timeline = create_mock_timeline()
         mock_uc_data = create_mock_uc_data("day-ahead")
         mock_uc_data.config["graphical_prop_for_xlsx_graph"] = {"bar": {}}
@@ -306,4 +320,4 @@ class TestGraphModules:
         )
 
         # 最低限の確認：関数が正常に実行されること
-        assert mock_append.call_count > 0
+        assert mock_appender.append.call_count > 0

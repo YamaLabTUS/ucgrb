@@ -69,6 +69,8 @@ Gurobi Optimizerを用いた発電機起動停止計画（Unit Commitment: 以�
       6. [決定変数の引継ぎのオプション設定](docs/07_for_developer/01_config_setting/06_inheritance.md)
    2. [自動整形に関して](docs/07_for_developer/02_formatter.md)
    3. [テスト実行方法](docs/07_for_developer/03_testing.md)
+   4. [依存パッケージのバージョン管理](docs/07_for_developer/04_dependency_management.md)
+   5. [GitHub Actions による自動確認（CI）](docs/07_for_developer/05_ci.md)
 8. 旧バージョンからの移行方法
    1. [目次](docs/08_migration/01_index.md)
    2. [v5からv7への移行（入力ファイルの変更方法）](docs/08_migration/02_v5_to_v7.md)

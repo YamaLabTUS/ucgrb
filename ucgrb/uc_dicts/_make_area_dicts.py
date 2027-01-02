@@ -36,10 +36,14 @@ def _make_area_dicts(uc_data, uc_dicts):
                     if _a not in uc_dicts.area:
                         _el.append(_a)
                 _es = ", ".join(_el)
-                _e = (f'ERROR: 設定ファイルの項目"areas"で、csvファイル"area.csv"に'
-                      f'記載されていないエリア名"{_es}"が指定されている。')
-                _e += (f'\nERROR: An area name "{_es}" that is not listed in the csv file '
-                       f'"area.csv"')
+                _e = (
+                    f'ERROR: 設定ファイルの項目"areas"で、csvファイル"area.csv"に'
+                    f'記載されていないエリア名"{_es}"が指定されている。'
+                )
+                _e += (
+                    f'\nERROR: An area name "{_es}" that is not listed in the csv file '
+                    f'"area.csv"'
+                )
                 _e += ' is specified in the "areas" field of the configuration file.'
                 sys.exit(_e)
 

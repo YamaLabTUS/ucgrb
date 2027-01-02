@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """ucgrbのバージョン情報.
 
-バージョンの正本は ``pyproject.toml`` の ``[tool.poetry].version`` であり,
+バージョンの正本は ``pyproject.toml`` の ``[project].version`` であり,
 本モジュールはそれを参照する（手動での二重管理を行わない）.
 
 - ソースチェックアウトから実行している場合: 隣接する ``pyproject.toml`` を直接読む.
-  ``poetry install`` 後にバージョンを更新しても再インストールは不要.
+  ``poetry install`` / ``uv sync`` 後にバージョンを更新しても再インストールは不要.
 - wheel等でインストールされている場合: パッケージメタデータから取得する.
 """
 from __future__ import annotations
@@ -30,11 +30,11 @@ def _read_version_from_pyproject() -> str | None:
             data = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError):
         return None
-    poetry = data.get("tool", {}).get("poetry", {})
-    if poetry.get("name") != _PACKAGE_NAME:
-        return None
-    version = poetry.get("version")
-    return str(version) if version else None
+    # PEP 621 ([project]) を優先し, 旧形式 ([tool.poetry]) にもフォールバックする.
+    for table in (data.get("project", {}), data.get("tool", {}).get("poetry", {})):
+        if table.get("name") == _PACKAGE_NAME and table.get("version"):
+            return str(table["version"])
+    return None
 
 
 def _read_version_from_metadata() -> str | None:

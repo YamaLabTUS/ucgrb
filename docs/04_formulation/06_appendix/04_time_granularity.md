@@ -67,7 +67,7 @@ $$
 \begin{aligned}
    \sum_{i = t}^{t + \frac{24N}{TSGRatio} - 1 } p_{i,g}
     & \leq E_{g}^{N\text{day}\text{MAX}}
-    & \forall t \in t^{EN\text{day}\text{MAX}} + \frac{24N}{TSGRatio} \times m \; (m = 0,1,2\dots), \forall g \in G
+    & \forall t \in t^{EN\text{day}\text{MAX}} + \frac{24N}{TSGRatio} \times m \ (m = 0,1,2\dots), \forall g \in G
     & \qquad (6\text{-}4\text{-}3)
 \end{aligned}
 $$

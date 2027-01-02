@@ -7,7 +7,7 @@ Cost グラフ生成モジュール.
 """
 from openpyxl.styles import Font
 
-from .._append_col import _append_col
+from .._append_col import _ColumnAppender
 from .._make_object_function_chart import _make_object_function_chart
 
 
@@ -33,6 +33,8 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         クラス「UCDicts」のインスタンス
 
     """
+    _app = _ColumnAppender(ws)
+
     tsg_ratio = int(uc_data.config["time_series_granularity"]) / 60
 
     # 高速化のため、リストを事前に取得（一度だけ生成）
@@ -41,10 +43,10 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
     tie_list = list(uc_dicts.tie)
 
     # 目的関数(コスト)
-    ws.insert_cols(ws.max_column, 2)  # 総コスト表示用に2列追加
+    _app.insert_before_last(2)  # 総コスト表示用に2列追加
     _header_col = ["Cost"] + list(timeline.keys().strftime(time_format)) + ["Sum"]
-    _append_col(ws, _header_col)
-    _start_col = ws.max_column
+    _app.append(_header_col)
+    _start_col = _app.max_col
     total = 0
 
     for g_type in uc_dicts.n_and_t_generation_type:
@@ -80,7 +82,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                 _value_col.append(_value)
                 _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
         _value_col = ["Intc (" + g_type + ")"]
@@ -102,7 +104,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
             _value_col.append(_value)
             _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
         _value_col = ["Start Up (" + g_type + ")"]
@@ -123,7 +125,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
             _value_col.append(_value)
             _sum += _value
         _value_col.append(_sum)
-        _append_col(ws, _value_col)
+        _app.append(_value_col)
         total += _sum
 
         # 大規模発電機の三次調整力コスト（ΔkW価値考慮版でのみ・前日/当日で分離）
@@ -158,7 +160,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
                     # Tertiary Reserve Cost (Down) [ΔkW] を発電機種類ごとに内訳表示
@@ -183,7 +185,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
         elif uc_data.config["optimization_timing"] == "intra-day":
             # 当日計画: 三次調整電力量（kWh）のコストを発電機種類ごとに内訳表示
@@ -215,7 +217,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
                     _value_col = ["Tertiary Energy Cost (Down) [kWh] (" + g_type + ")"]
@@ -239,7 +241,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
     # 水力発電機の三次調整力コストのみ表示（前日計画と当日計画で分離）
@@ -273,7 +275,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
                     # Tertiary Reserve Cost (Down) [ΔkW] を水力発電機種類ごとに内訳表示
@@ -298,7 +300,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
         elif uc_data.config["optimization_timing"] == "intra-day":
             # 当日計画: 三次調整電力量（kWh）のコストを水力発電機種類ごとに内訳表示
@@ -330,7 +332,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
                     _value_col = ["Tertiary Energy Cost (Down) [kWh] (" + g_type + ")"]
@@ -354,7 +356,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                         _value_col.append(_value)
                         _sum += _value
                     _value_col.append(_sum)
-                    _append_col(ws, _value_col)
+                    _app.append(_value_col)
                     total += _sum
 
     _value_col = ["Short"]
@@ -369,7 +371,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Surplus"]
@@ -384,7 +386,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Suppression of PV"]
@@ -399,7 +401,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Suppression of WF"]
@@ -414,7 +416,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Short of Tertiary (UP)"]
@@ -429,7 +431,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Short of Tertiary (DOWN)"]
@@ -444,7 +446,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["ESS Short Penalty"]
@@ -459,7 +461,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["ESS Surplus Penalty"]
@@ -474,7 +476,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     # ESSの三次調整力コスト（前日計画と当日計画で分離）
@@ -498,7 +500,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                 _value_col.append(_value)
                 _sum += _value
             _value_col.append(_sum)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
             total += _sum
 
             # Tertiary Reserve Cost (Down) [ΔkW] を全ESS合計で表示
@@ -514,7 +516,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                 _value_col.append(_value)
                 _sum += _value
             _value_col.append(_sum)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
             total += _sum
     elif uc_data.config["optimization_timing"] == "intra-day":
         # 当日計画: 三次調整電力量（kWh）のコスト
@@ -536,7 +538,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                 _value_col.append(_value)
                 _sum += _value
             _value_col.append(_sum)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
             total += _sum
 
             _value_col = ["ESS Tertiary Energy Cost (Down) [kWh]"]
@@ -551,7 +553,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
                 _value_col.append(_value)
                 _sum += _value
             _value_col.append(_sum)
-            _append_col(ws, _value_col)
+            _app.append(_value_col)
             total += _sum
 
     total_wo_tie = total
@@ -567,7 +569,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Tie Line Used Penalty (GF&LFC, Up)"]
@@ -585,7 +587,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Tie Line Used Penalty (GF&LFC, Down)"]
@@ -603,7 +605,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Tie Line Used Penalty (Tert, Up)"]
@@ -621,7 +623,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     _value_col = ["Tie Line Used Penalty (Tert, Down)"]
@@ -639,7 +641,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         _value_col.append(_value)
         _sum += _value
     _value_col.append(_sum)
-    _append_col(ws, _value_col)
+    _app.append(_value_col)
     total += _sum
 
     ws.cell(column=_start_col - 2, row=1, value="Total Cost [kJPY]")
@@ -658,7 +660,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         ws,
         "Cost in All Area on " + period_name,
         place_row=2,
-        place_col=ws.max_column + 2,
+        place_col=_app.max_col + 2,
         start_row=1,
         start_col=_start_col,
         len_timeline=len(timeline),
@@ -737,6 +739,7 @@ def make_cost_graph(ws, period_name, timeline, time_format, m, uc_data, uc_dicts
         size=1.5,
         graphical_prop=uc_data.config["graphical_prop_for_xlsx_graph"],
     )
+    # グラフの配置でセルが作られるため, 最終列を取り直す
+    _app.resync()
 
-    ws.cell(column=ws.max_column + 1, row=1, value="")
-    ws.insert_cols(ws.max_column, 18)
+    _app.pad("", 18)

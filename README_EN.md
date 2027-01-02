@@ -68,6 +68,8 @@ This Python package can perform unit commitment (UC) optimization for multi-area
       6. [Decision variable inheritance options](docs_en/07_for_developer/01_config_setting/06_inheritance.md)
    2. [About automatic formatting](docs_en/07_for_developer/02_formatter.md)
    3. [How to run tests](docs_en/07_for_developer/03_testing.md)
+   4. [Dependency version management](docs_en/07_for_developer/04_dependency_management.md)
+   5. [Automated checks with GitHub Actions (CI)](docs_en/07_for_developer/05_ci.md)
 8. Migration from previous versions
    1. [Index](docs_en/08_migration/01_index.md)
    2. [Migration from v5 to v7 (how to modify the input files)](docs_en/08_migration/02_v5_to_v7.md)

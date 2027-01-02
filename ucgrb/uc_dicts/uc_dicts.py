@@ -6,6 +6,7 @@ Created on Sat Aug 14 23:35:25 2021.
 @author: y_hcr_manabe
 """
 from ._check_for_duplicate_name import _check_for_duplicate_name
+from ._check_nucl_outage_vs_min_time import _check_nucl_outage_vs_min_time
 from ._make_area_dicts import _make_area_dicts
 from ._make_constants_depend_on_scheduling_kind_dicts import (
     _make_constants_depend_on_scheduling_kind_dicts,
@@ -57,6 +58,7 @@ class UCDicts:
         _make_wf_dicts(uc_data, self)
         _make_maintenance_dicts(uc_data, self)
         _make_planned_outage_dicts(uc_data, self)
+        _check_nucl_outage_vs_min_time(uc_data, self)
         _make_descent_dicts(uc_data, self)
         _make_e_ess_plan_dicts(uc_data, self)
         _make_others_dicts(uc_data, self)

@@ -22,6 +22,8 @@ def _set_output_results(uc_data):
     if "result_dir" not in uc_data.config:
         uc_data.config["result_dir"] = "result"
 
+    if "export_console_log" not in uc_data.config:
+        uc_data.config["export_console_log"] = True
     if "export_mps_file" not in uc_data.config:
         uc_data.config["export_mps_file"] = False
     if "export_json_file" not in uc_data.config:
